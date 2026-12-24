@@ -1,0 +1,58 @@
+name: Generate source code
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Opis kodu do wygenerowania"
+        required: true
+        default: "Napisz funkcję obliczającą silnię iteracyjnie."
+      output_file:
+        description: "Ścieżka pliku wynikowego"
+        required: true
+        default: "silnia.py"
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Call Gemini API and save file
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROMPT: ${{ inputs.prompt }}
+          OUTPUT_FILE: ${{ inputs.output_file }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request
+
+          url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+          payload = {
+              "systemInstruction": {"parts": [{"text": "Zwracaj wyłącznie czysty kod w Pythonie bez bloków markdown."}]},
+              "contents": [{"parts": [{"text": os.environ["PROMPT"]}]}],
+              "generationConfig": {"temperature": 0.2},
+          }
+          req = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          code = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+          with open(os.environ["OUTPUT_FILE"], "w", encoding="utf-8") as f:
+              f.write(code)
+          EOF
+
+      - name: Commit generated file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${{ inputs.output_file }}"
+          git commit -m "Generate ${{ inputs.output_file }}" || exit 0
+          git push
