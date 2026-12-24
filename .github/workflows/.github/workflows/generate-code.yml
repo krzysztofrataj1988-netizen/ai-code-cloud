@@ -1,0 +1,46 @@
+name
+:
+Generate source code
+
+Copy path
+
+on
+:
+
+Copy path
+
+workflow_dispatch
+:
+
+Copy path
+
+inputs
+:
+2 keys
+
+Copy path
+
+jobs
+:
+
+Copy path
+
+generate
+:
+
+Copy path
+runs-on
+:
+ubuntu-latest
+
+Copy path
+
+permissions
+:
+1 key
+
+Copy path
+
+steps
+:
+3 elementy
