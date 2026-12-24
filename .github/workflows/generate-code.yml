@@ -33,7 +33,7 @@ jobs:
           payload = {
               "systemInstruction": {"parts": [{"text": "Zwracaj wyłącznie czysty kod w Pythonie bez bloków markdown."}]},
               "contents": [{"parts": [{"text": os.environ["PROMPT"]}]}],
-                        }
+          }
           req = urllib.request.Request(
               url,
               data=json.dumps(payload).encode("utf-8"),
